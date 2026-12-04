@@ -15,6 +15,8 @@
 
 #include "ftdi_utils_global.h"
 
+#define EMF_FTDI_LIB_TEST_FAKE_ID "DEMO_FTDI_LibLoadTest" /*!< Fake device listed with e384_DEMO.pls, tests only the loading of the FTDI libraries */
+
 typedef enum {
     FtdiEepromId56,
     FtdiEepromIdDemo
@@ -146,6 +148,7 @@ typedef enum {
     DeviceSubversionEPatchDemo = 1,
     DeviceSubversionE8PatchDemo = 2,
     DeviceSubversionEnprDemo = 3,
+    DeviceSubversionFakeFtdi = 4,
 
     /*! Subversions used for ver = FE */
     DeviceSubversionProtoE1E4nBased = 1,

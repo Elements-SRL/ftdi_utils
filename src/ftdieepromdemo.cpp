@@ -34,6 +34,7 @@ bool FtdiEepromDemo::loadData() {
 }
 
 bool FtdiEepromDemo::loadDeviceTuple() {
+    /*! No EEPROM to read */
     if (deviceId == "ePatch Demo") {
         deviceTuple.version = DeviceVersionDemo;
         deviceTuple.subversion = DeviceSubversionEPatchDemo;
@@ -48,6 +49,11 @@ bool FtdiEepromDemo::loadDeviceTuple() {
         deviceTuple.version = DeviceVersionDemo;
         deviceTuple.subversion = DeviceSubversionEnprDemo;
         deviceTuple.fwVersion = 129;
+    }
+    else if (deviceId == EMF_FTDI_LIB_TEST_FAKE_ID) {
+        deviceTuple.version = DeviceVersionDemo;
+        deviceTuple.subversion = DeviceSubversionFakeFtdi;
+        deviceTuple.fwVersion = 1;
     }
     else {
         deviceTuple.version = DeviceVersionDemo;

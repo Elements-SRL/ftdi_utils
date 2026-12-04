@@ -11,11 +11,7 @@ FtdiEeprom::~FtdiEeprom() {
 }
 
 FtdiEepromId_t FtdiEeprom::getFtdiEepromId(std::string deviceId) {
-    if (deviceId == "ePatch Demo") {
-        return FtdiEepromIdDemo;
-    }
-
-    if (deviceId == "eP8 Demo") {
+    if ((deviceId == "ePatch Demo") || (deviceId == "eP8 Demo") || (deviceId == "eNPR Demo") || (deviceId == EMF_FTDI_LIB_TEST_FAKE_ID)) {
         return FtdiEepromIdDemo;
     }
     return FtdiEepromId56;
