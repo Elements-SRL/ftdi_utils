@@ -52,6 +52,7 @@ typedef enum {
     DeviceSubversionE16HC_PCBV02_EL06f = 15,
     DeviceSubversionE16nEL08a = 16,
     DeviceSubversionE16HC_PCBV02_EL06de = 17,
+    DeviceSubversionE16eArtix7PCB_V01_EL08b = 18,
 
     /*! Subversions used for ver = 04 */
     DeviceSubversionE4n = 3,
