@@ -30,6 +30,15 @@ struct Ftd2xxFunctions {
     decltype(::FT_Purge) *Purge = nullptr;
     decltype(::FT_ResetDevice) *ResetDevice = nullptr;
     decltype(::FT_ReadEE) *ReadEE = nullptr;
+
+    /*! Optional: a missing one does not prevent loading, the wrapper returns FT_NOT_SUPPORTED */
+    decltype(::FT_GetDeviceInfo) *GetDeviceInfo = nullptr;
+    decltype(::FT_CyclePort) *CyclePort = nullptr;
+    decltype(::FT_EE_UASize) *EE_UASize = nullptr;
+    decltype(::FT_EE_UARead) *EE_UARead = nullptr;
+    decltype(::FT_EE_UAWrite) *EE_UAWrite = nullptr;
+    decltype(::FT_EEPROM_Read) *EEPROM_Read = nullptr;
+    decltype(::FT_EEPROM_Program) *EEPROM_Program = nullptr;
 };
 
 /*! \brief Pointers to the libMPSSE functions used by ftdi_utils (see Ftd2xxFunctions). */
