@@ -57,16 +57,39 @@ By default the libraries are searched **only** in:
 1. the folder of the module that contains ftdi_utils, if the DLL is there. It is the folder of the
    executable when ftdi_utils is linked in an application (EMCR), and the folder of the DLL when it
    is linked in a DLL loaded by another program (e.g. `e384commlib_labview.dll` loaded by LabVIEW);
-2. the folder of the executable;
-3. the system folder (`System32`), where the FTDI driver installs `FTD2XX.dll`.
+2. the additional folders set with `Ftd2xxWrapper::setAdditionalLibraryDirectories()`, in their
+   order, if the DLL is there (none by default);
+3. the folder of the executable;
+4. the system folder (`System32`), where the FTDI driver installs `FTD2XX.dll`.
+
+The first folder that contains the file wins. A file that is found but cannot be loaded (wrong
+architecture, missing dependency) is reported as an error: the following folders are not tried,
+so that a broken installation is not hidden.
 
 The current directory and the `PATH` are **never** searched: a DLL with the same name placed
 somewhere else cannot be loaded by mistake, and development builds behave like installed ones.
 During development the DLLs must therefore be copied next to the executable
 (see [the post-build example](#copying-the-ftdi-dlls-next-to-the-executable)).
 
-`Ftd2xxWrapper::setLibraryDirectory(folder)` restricts the search to a single folder (used by
-the tests and by the e384commLib simulation of missing libraries).
+On Linux the additional folders are searched first, then the standard `dlopen` search
+(`LD_LIBRARY_PATH`, `ldconfig` cache, `/usr/lib`, ...).
+
+#### Additional folders (since 1.9.0)
+
+A program can add a shared folder where an installer puts the FTDI DLLs, so that every program
+using ftdi_utils (application, LabVIEW wrapper, Python module) finds them without copies:
+
+```cpp
+// e.g. the folder written by the drivers installer
+Ftd2xxWrapper::setAdditionalLibraryDirectories({librariesFolder});
+```
+
+Each call replaces the previous list. The setting takes effect at the next load (libraries
+already loaded are not reloaded), so call it before the first FTDI operation.
+ftdi_utils does not know any vendor folder: the list is decided by the program.
+
+`Ftd2xxWrapper::setLibraryDirectory(folder)` instead restricts the search to a **single** folder
+(e.g. for tests); while it is set, the additional folders are ignored.
 
 ## Unloading
 
@@ -88,6 +111,9 @@ When a library cannot be loaded:
     (wrong or too old version);
 - `Ftd2xxWrapper::getLastLoadError()` returns a description for logs and error dialogs, e.g.
   `cannot load FTD2XX.dll: error 126 (The specified module could not be found.)`.
+  When the file is in none of the folders, the message also lists the folders searched before
+  the system search, e.g. `FTD2XX.dll not found in C:\App, C:\Libs; system search: cannot load
+  FTD2XX.dll: error 126 (...)`.
 
 A failed load is retried at the next call, so copying the DLLs while the application is
 running is enough to recover.
@@ -162,7 +188,7 @@ uses ftdi_utils links the Release library and fails with `LNK2038 ... _ITERATOR_
 cmake_minimum_required(VERSION 3.27)   # the exported target uses $<COMPILE_ONLY:...>
 
 list(APPEND CMAKE_PREFIX_PATH "$ENV{FTDI_UTILS_PATH}")
-find_package(ftdi_utils 1.6 REQUIRED CONFIG)   # also finds MPSSE through LIBMPSSE_PATH
+find_package(ftdi_utils 1.9 REQUIRED CONFIG)   # 1.9: setAdditionalLibraryDirectories; also finds MPSSE through LIBMPSSE_PATH
 
 target_link_libraries(my_app PRIVATE ftdi_utils::ftdi_utils)
 ```
