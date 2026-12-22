@@ -20,6 +20,7 @@ add_library(ftdi_utils STATIC
     src/ftdieeprom.cpp
     src/ftdieeprom56.cpp
     src/ftdieepromdemo.cpp
+    src/infolayout.cpp
 )
 
 add_library(ftdi_utils::ftdi_utils ALIAS ftdi_utils)
