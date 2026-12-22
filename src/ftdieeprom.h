@@ -175,12 +175,27 @@ typedef enum {
     DeviceSubversionUndefined = 0xFF
 } DeviceSubversion_t ;
 
+/*! \brief Where the values of a DeviceTuple_t come from. */
+typedef enum {
+    DeviceTupleSourceNone,          /*!< Nothing could be read (or fixed values of a demo device) */
+    DeviceTupleSourceInfoLayout,    /*!< "ELNF" info block, layout 1, in the EEPROM user area (see infolayout.h) */
+    DeviceTupleSourceLegacy         /*!< Legacy EEPROM words 0x74 / 0x75 */
+} DeviceTupleSource_t;
+
 typedef struct DeviceTuple {
     DeviceVersion_t version = DeviceVersionUndefined;
     DeviceSubversion_t subversion = DeviceSubversionUndefined;
-    uint32_t fwVersion = 0;
+    uint32_t fwVersion = 0;     /*!< Fw major version */
+    /*! Added in ftdi_utils 1.10.0, at the end of the struct to keep the code that initializes it compiling */
+    uint32_t fwMinor = 0;       /*!< 0 when read from the legacy words, that store only the major */
+    uint32_t fwPatch = 0;       /*!< 0 when read from the legacy words, that store only the major */
+    DeviceTupleSource_t source = DeviceTupleSourceNone;
 } DeviceTuple_t;
 
+/*! \brief Compares version, subversion and fw major only.
+ *  fwMinor, fwPatch and source are deliberately ignored: the device type tables (deviceTupleMapping in
+ *  the communication libraries) contain the major only, so a tuple read from the new info layout with
+ *  minor != 0 must still match the table entry of its major. */
 inline bool operator == (const DeviceTuple_t &a, const DeviceTuple_t &b) {
     return ((a.version == b.version) && (a.subversion == b.subversion) && (a.fwVersion == b.fwVersion));
 }
@@ -199,6 +214,9 @@ public:
     virtual bool openConnection(char channel = 'A');
     virtual bool closeConnection();
     DeviceTuple_t getDeviceTuple();
+    /*! \brief Why the "ELNF" info block was rejected when its magic was present (empty otherwise).
+     *  The tuple then comes from the legacy words, if they could be read. */
+    std::string getInfoLayoutProblem();
     uint16_t getVcOffset();
     bool readEepromWord(DWORD address, LPWORD result);
 
@@ -207,7 +225,8 @@ protected:
     char communicationChannel;
     std::string communicationSerial;
     DeviceTuple_t deviceTuple;
-    uint16_t vcOffset;
+    std::string infoLayoutProblem;
+    uint16_t vcOffset = 0;
     bool connectionOpened = false;
     FT_HANDLE handler;
 
