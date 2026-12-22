@@ -342,6 +342,90 @@ FT_STATUS Ftd2xxWrapper::FTW_ReadEE(FT_HANDLE handle, DWORD wordOffset, LPWORD v
     return FtdiLibraries::ftd2xx().ReadEE(handle, wordOffset, value);
 }
 
+FT_STATUS Ftd2xxWrapper::FTW_GetDeviceInfo(FT_HANDLE handle, FT_DEVICE *device, LPDWORD id,
+                                           PCHAR serialNumber, PCHAR description) {
+    if (!FtdiLibraries::isFtd2xxLoaded()) {
+        return libraryNotLoaded;
+    }
+    if (FtdiLibraries::ftd2xx().GetDeviceInfo == nullptr) {
+        return FT_NOT_SUPPORTED;
+    }
+    HandleLock lock(handle);
+    return FtdiLibraries::ftd2xx().GetDeviceInfo(handle, device, id, serialNumber, description, nullptr);
+}
+
+FT_STATUS Ftd2xxWrapper::FTW_CyclePort(FT_HANDLE handle) {
+    if (!FtdiLibraries::isFtd2xxLoaded()) {
+        return libraryNotLoaded;
+    }
+    if (FtdiLibraries::ftd2xx().CyclePort == nullptr) {
+        return FT_NOT_SUPPORTED;
+    }
+    HandleLock lock(handle);
+    return FtdiLibraries::ftd2xx().CyclePort(handle);
+}
+
+FT_STATUS Ftd2xxWrapper::FTW_EE_UASize(FT_HANDLE handle, LPDWORD size) {
+    if (!FtdiLibraries::isFtd2xxLoaded()) {
+        return libraryNotLoaded;
+    }
+    if (FtdiLibraries::ftd2xx().EE_UASize == nullptr) {
+        return FT_NOT_SUPPORTED;
+    }
+    HandleLock lock(handle);
+    return FtdiLibraries::ftd2xx().EE_UASize(handle, size);
+}
+
+FT_STATUS Ftd2xxWrapper::FTW_EE_UARead(FT_HANDLE handle, PUCHAR data, DWORD dataLen, LPDWORD bytesRead) {
+    if (!FtdiLibraries::isFtd2xxLoaded()) {
+        return libraryNotLoaded;
+    }
+    if (FtdiLibraries::ftd2xx().EE_UARead == nullptr) {
+        return FT_NOT_SUPPORTED;
+    }
+    HandleLock lock(handle);
+    return FtdiLibraries::ftd2xx().EE_UARead(handle, data, dataLen, bytesRead);
+}
+
+FT_STATUS Ftd2xxWrapper::FTW_EE_UAWrite(FT_HANDLE handle, PUCHAR data, DWORD dataLen) {
+    if (!FtdiLibraries::isFtd2xxLoaded()) {
+        return libraryNotLoaded;
+    }
+    if (FtdiLibraries::ftd2xx().EE_UAWrite == nullptr) {
+        return FT_NOT_SUPPORTED;
+    }
+    HandleLock lock(handle);
+    return FtdiLibraries::ftd2xx().EE_UAWrite(handle, data, dataLen);
+}
+
+FT_STATUS Ftd2xxWrapper::FTW_EEPROM_Read(FT_HANDLE handle, void *eepromData, DWORD eepromDataSize,
+                                         char *manufacturer, char *manufacturerId,
+                                         char *description, char *serialNumber) {
+    if (!FtdiLibraries::isFtd2xxLoaded()) {
+        return libraryNotLoaded;
+    }
+    if (FtdiLibraries::ftd2xx().EEPROM_Read == nullptr) {
+        return FT_NOT_SUPPORTED;
+    }
+    HandleLock lock(handle);
+    return FtdiLibraries::ftd2xx().EEPROM_Read(handle, eepromData, eepromDataSize,
+                                               manufacturer, manufacturerId, description, serialNumber);
+}
+
+FT_STATUS Ftd2xxWrapper::FTW_EEPROM_Program(FT_HANDLE handle, void *eepromData, DWORD eepromDataSize,
+                                            char *manufacturer, char *manufacturerId,
+                                            char *description, char *serialNumber) {
+    if (!FtdiLibraries::isFtd2xxLoaded()) {
+        return libraryNotLoaded;
+    }
+    if (FtdiLibraries::ftd2xx().EEPROM_Program == nullptr) {
+        return FT_NOT_SUPPORTED;
+    }
+    HandleLock lock(handle);
+    return FtdiLibraries::ftd2xx().EEPROM_Program(handle, eepromData, eepromDataSize,
+                                                  manufacturer, manufacturerId, description, serialNumber);
+}
+
 FT_STATUS Ftd2xxWrapper::SPIW_InitChannel(FT_HANDLE handle, ChannelConfig *config) {
     if (!FtdiLibraries::isMpsseLoaded()) {
         return libraryNotLoaded;

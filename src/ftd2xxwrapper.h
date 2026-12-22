@@ -126,6 +126,30 @@ public:
     static FT_STATUS FTW_ResetDevice(FT_HANDLE handle);
     static FT_STATUS FTW_ReadEE(FT_HANDLE handle, DWORD wordOffset, LPWORD value);
 
+    /*! The following functions are optional in FTD2XX: if the loaded DLL does not export them
+     *  they return FT_NOT_SUPPORTED. */
+    static FT_STATUS FTW_GetDeviceInfo(FT_HANDLE handle, FT_DEVICE *device, LPDWORD id,
+                                       PCHAR serialNumber, PCHAR description);
+    static FT_STATUS FTW_CyclePort(FT_HANDLE handle);
+
+    /*! \brief Size of the EEPROM user area (the free space after the configuration and the strings).
+     *  It depends on the length of the USB strings stored in the EEPROM. */
+    static FT_STATUS FTW_EE_UASize(FT_HANDLE handle, LPDWORD size);
+    static FT_STATUS FTW_EE_UARead(FT_HANDLE handle, PUCHAR data, DWORD dataLen, LPDWORD bytesRead);
+    /*! \brief Writes dataLen bytes from the start of the user area. */
+    static FT_STATUS FTW_EE_UAWrite(FT_HANDLE handle, PUCHAR data, DWORD dataLen);
+
+    /*! \brief Reads/programs the EEPROM configuration (eepromData points to the structure of the
+     *  device type, e.g. FT_EEPROM_2232H) and the USB strings.
+     *  \warning FTW_EEPROM_Program rewrites the whole configuration area, VID/PID included:
+     *  always start from the values returned by FTW_EEPROM_Read. */
+    static FT_STATUS FTW_EEPROM_Read(FT_HANDLE handle, void *eepromData, DWORD eepromDataSize,
+                                     char *manufacturer, char *manufacturerId,
+                                     char *description, char *serialNumber);
+    static FT_STATUS FTW_EEPROM_Program(FT_HANDLE handle, void *eepromData, DWORD eepromDataSize,
+                                        char *manufacturer, char *manufacturerId,
+                                        char *description, char *serialNumber);
+
     static FT_STATUS SPIW_InitChannel(FT_HANDLE handle, ChannelConfig *config);
     static FT_STATUS SPIW_Read(FT_HANDLE handle, UCHAR *buffer,
                                DWORD sizeToTransfer, LPDWORD sizeTransfered, DWORD options);

@@ -243,6 +243,16 @@ std::vector<std::string> findFtd2xxFunctions(Ftd2xxFunctions &functions) {
     findFunction(ftd2xxLibrary, "FT_Purge", functions.Purge, missingNames);
     findFunction(ftd2xxLibrary, "FT_ResetDevice", functions.ResetDevice, missingNames);
     findFunction(ftd2xxLibrary, "FT_ReadEE", functions.ReadEE, missingNames);
+
+    /*! Optional functions: a missing one is not an error, the wrapper returns FT_NOT_SUPPORTED */
+    std::vector<std::string> ignoredNames;
+    findFunction(ftd2xxLibrary, "FT_GetDeviceInfo", functions.GetDeviceInfo, ignoredNames);
+    findFunction(ftd2xxLibrary, "FT_CyclePort", functions.CyclePort, ignoredNames);
+    findFunction(ftd2xxLibrary, "FT_EE_UASize", functions.EE_UASize, ignoredNames);
+    findFunction(ftd2xxLibrary, "FT_EE_UARead", functions.EE_UARead, ignoredNames);
+    findFunction(ftd2xxLibrary, "FT_EE_UAWrite", functions.EE_UAWrite, ignoredNames);
+    findFunction(ftd2xxLibrary, "FT_EEPROM_Read", functions.EEPROM_Read, ignoredNames);
+    findFunction(ftd2xxLibrary, "FT_EEPROM_Program", functions.EEPROM_Program, ignoredNames);
     return missingNames;
 }
 
