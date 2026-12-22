@@ -3,7 +3,6 @@
 
 #include <filesystem>
 #include <string>
-#include <vector>
 
 #include "ftd2xxwrapper.h" /*!< FTDI headers (types and declarations) and FtdiLoadError */
 
@@ -80,10 +79,6 @@ public:
     /*! \brief Folder containing the libraries: if set, ONLY this folder is used.
      *  Empty = default search (see Ftd2xxWrapper::setLibraryDirectory). Used by the next load. */
     static void setLibraryDirectory(const std::filesystem::path &directory);
-
-    /*! \brief Folders searched after the folder of the module and before the system search.
-     *  Replaces the previous list. Ignored while a library directory is set. Used by the next load. */
-    static void setAdditionalLibraryDirectories(const std::vector<std::filesystem::path> &directories);
 
     static FtdiLoadError lastErrorType();
     static std::string lastErrorMessage();

@@ -3,13 +3,13 @@
 #include <atomic>
 #include <mutex>
 #include <system_error>
-#include <utility>
 #include <vector>
 
 #include "sharedlibrary.h"
 
 #ifdef _WIN32
 #include <windows.h> /*! GetModuleHandleExW, GetModuleFileNameW */
+#include <shlobj.h>  /*! SHGetKnownFolderPath, FOLDERID_ProgramFiles */
 #endif
 
 /*! File names of the libraries. They can be changed from CMake
@@ -60,7 +60,6 @@ std::atomic<bool> ftd2xxLoaded{false};
 std::atomic<bool> mpsseLoaded{false};
 
 std::filesystem::path libraryDirectory;
-std::vector<std::filesystem::path> additionalDirectories;
 FtdiLoadError loadErrorType = FtdiLoadError::None;
 std::string loadErrorMessage;
 
@@ -90,6 +89,19 @@ std::filesystem::path folderOfThisModule() {
         }
         buffer.resize(buffer.size() * 2);
     }
+}
+
+/*! Folder where the Elements driver installer puts the libraries shared by all the Elements
+ *  programs, e.g. "C:\Program Files\Elements\Libraries" */
+std::filesystem::path elementsLibrariesFolder() {
+    PWSTR programFiles = nullptr;
+    const HRESULT result = SHGetKnownFolderPath(FOLDERID_ProgramFiles, 0, nullptr, &programFiles);
+    std::filesystem::path folder;
+    if (SUCCEEDED(result) && programFiles != nullptr) {
+        folder = std::filesystem::path(programFiles) / L"Elements" / L"Libraries";
+    }
+    CoTaskMemFree(programFiles); /*!< Required also on failure; accepts nullptr */
+    return folder;
 }
 #endif
 
@@ -124,7 +136,7 @@ struct LibraryLocation {
  *   1. on Windows, the folder of the module containing ftdi_utils (needed when ftdi_utils is
  *      inside a DLL loaded by another program, e.g. the LabVIEW wrapper: the default search
  *      would look only in the folder of LabVIEW.exe);
- *   2. the folders set with setAdditionalLibraryDirectories, in their order.
+ *   2. on Windows, the shared Elements folder (elementsLibrariesFolder).
  * - Otherwise just the file name: default search (Windows: folder of the executable, then
  *   System32; Linux: standard dlopen search).
  * A file found in a folder is always the one loaded: if it cannot be loaded (wrong
@@ -137,26 +149,9 @@ LibraryLocation findLibrary(const char *fileName) {
         return location;
     }
 
-    std::vector<std::filesystem::path> folders;
 #ifdef _WIN32
-    std::filesystem::path moduleFolder = folderOfThisModule();
-    if (!moduleFolder.empty()) {
-        folders.push_back(moduleFolder);
-    }
-#endif
-    folders.insert(folders.end(), additionalDirectories.begin(), additionalDirectories.end());
-
-    for (const std::filesystem::path &folder : folders) {
-        /*! The same folder can be listed twice (e.g. an additional folder that is also the module
-         *  folder): check it only once */
-        bool alreadySearched = false;
-        for (const std::filesystem::path &searched : location.searchedFolders) {
-            if (searched == folder) {
-                alreadySearched = true;
-                break;
-            }
-        }
-        if (alreadySearched) {
+    for (const std::filesystem::path &folder : {folderOfThisModule(), elementsLibrariesFolder()}) {
+        if (folder.empty()) {
             continue;
         }
         location.searchedFolders.push_back(folder);
@@ -168,6 +163,7 @@ LibraryLocation findLibrary(const char *fileName) {
             return location;
         }
     }
+#endif
 
     location.file = std::filesystem::path(fileName);
     return location;
@@ -175,7 +171,7 @@ LibraryLocation findLibrary(const char *fileName) {
 
 /*! Error message of a failed load. When the file was not in any folder, the message also lists
  *  the folders searched before the system search, e.g.
- *  "FTD2XX.dll not found in C:\App, C:\Program Files\Vendor\Libraries; system search: cannot load
+ *  "FTD2XX.dll not found in C:\App, C:\Program Files\Elements\Libraries; system search: cannot load
  *  FTD2XX.dll: error 126 (The specified module could not be found.)" */
 std::string loadFailureMessage(const char *fileName, const LibraryLocation &location,
                                const std::string &libraryError) {
@@ -393,18 +389,6 @@ void FtdiLibraries::setLibraryDirectory(const std::filesystem::path &directory) 
     }
 
     libraryDirectory = normalizedDirectory(directory);
-}
-
-void FtdiLibraries::setAdditionalLibraryDirectories(const std::vector<std::filesystem::path> &directories) {
-    std::vector<std::filesystem::path> normalized;
-    for (const std::filesystem::path &directory : directories) {
-        if (!directory.empty()) {
-            normalized.push_back(normalizedDirectory(directory));
-        }
-    }
-
-    std::lock_guard<std::mutex> lock(loaderMutex);
-    additionalDirectories = std::move(normalized);
 }
 
 FtdiLoadError FtdiLibraries::lastErrorType() {

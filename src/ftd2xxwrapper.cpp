@@ -65,10 +65,6 @@ void Ftd2xxWrapper::setLibraryDirectory(const std::filesystem::path &directory) 
     FtdiLibraries::setLibraryDirectory(directory);
 }
 
-void Ftd2xxWrapper::setAdditionalLibraryDirectories(const std::vector<std::filesystem::path> &directories) {
-    FtdiLibraries::setAdditionalLibraryDirectories(directories);
-}
-
 // ============================================================================
 // Device presence check
 // ============================================================================

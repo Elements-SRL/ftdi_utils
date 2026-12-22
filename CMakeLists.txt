@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.27)
 
 project(ftdi_utils
-    VERSION 1.9.0
+    VERSION 1.10.0
     LANGUAGES CXX
 )
 
@@ -65,6 +65,9 @@ target_link_libraries(ftdi_utils
     $<COMPILE_ONLY:MPSSE::MPSSE>
     PRIVATE
     $<$<PLATFORM_ID:Windows>:cfgmgr32>   # device presence check (CM_Get_Device_ID_List)
+    $<$<PLATFORM_ID:Windows>:shell32>    # Program Files folder (SHGetKnownFolderPath)
+    $<$<PLATFORM_ID:Windows>:ole32>      # CoTaskMemFree
+    $<$<PLATFORM_ID:Windows>:uuid>       # FOLDERID_ProgramFiles
     ${CMAKE_DL_LIBS}                     # dlopen on Linux
 )
 
