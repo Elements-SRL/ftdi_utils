@@ -8,6 +8,8 @@ project(ftdi_utils
 include(CMakePackageConfigHelpers)
 include(GNUInstallDirs)
 
+option(FTDI_UTILS_BUILD_TESTS "Build the test executables (run them with ctest)" OFF)
+
 # Library
 
 add_library(ftdi_utils STATIC
@@ -85,6 +87,13 @@ target_compile_definitions(ftdi_utils
     "FTDI_UTILS_FTD2XX_LIBNAME=\"${FTDI_UTILS_FTD2XX_LIBNAME}\""
     "FTDI_UTILS_MPSSE_LIBNAME=\"$<IF:$<CONFIG:Debug>,${FTDI_UTILS_MPSSE_LIBNAME_DEBUG},${FTDI_UTILS_MPSSE_LIBNAME}>\""
 )
+
+# Tests: plain executables run by CTest (no test framework)
+
+if(FTDI_UTILS_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
 
 # output debug/release
 
