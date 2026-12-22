@@ -56,6 +56,10 @@ DeviceTuple_t FtdiEeprom::getDeviceTuple() {
     return deviceTuple;
 }
 
+std::string FtdiEeprom::getInfoLayoutProblem() {
+    return infoLayoutProblem;
+}
+
 uint16_t FtdiEeprom::getVcOffset() {
     return vcOffset;
 }
