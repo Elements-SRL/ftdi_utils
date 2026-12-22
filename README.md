@@ -150,8 +150,49 @@ All the `Ftd2xxWrapper` functions can be called from any thread.
 | `src/internal/handleregistry.*` | Per-handle mutexes, open handles, `HandleLock` |
 | `src/internal/usbdevicepresence.*` | USB vendor id check without FTD2XX |
 | `src/ftdieeprom*`, `src/ftdicalibrationeeprom*` | EEPROMs of the Elements devices |
+| `src/infolayout.h/.cpp` | Decoder of the "ELNF" info block written by nvmtool (pure functions, no `windows.h` / FTD2XX) |
+| `tests/` | Test executables, built with `FTDI_UTILS_BUILD_TESTS=ON` |
 
 The files in `src/internal` are not installed: they are not part of the public API.
+
+## DEVICE INFO (VERSION, SUBVERSION, FW)
+
+`FtdiEeprom56` identifies the device from the tuple (product version, product subversion, fw
+version) stored in the 93LC56 EEPROM. Since 1.10.0 two layouts are supported, read in this order:
+
+1. **"ELNF" info block, layout 1**, written by nvmtool (peripheralGUI) at offset 0 of the EEPROM
+   **user area** (`FT_EE_UASize` / `FT_EE_UARead`). Format: `peripheralGUI/docs/info-format.md`
+   and `src/infolayout.h`. 30 bytes, little endian: magic `ELNF`, layout version 1, payload length
+   16, payload kind 1 (FTDI), version, subversion, fw major / minor / patch, protocol, 4 hardware
+   codes, CRC-32 (zlib);
+2. **legacy words** (fallback), absolute EEPROM words: `0x74` = `(version << 8) | subversion`,
+   `0x75` = fw major. Read as before 1.10.0.
+
+The legacy words are used after **any** result other than "valid block": no magic, user area
+smaller than 30 bytes or not readable, `FT_EE_UASize` / `FT_EE_UARead` not exported by the FTD2XX
+library (`FT_NOT_SUPPORTED`), wrong CRC, unknown layout version, unexpected payload kind or length.
+A device that was never migrated with nvmtool therefore behaves exactly as before.
+
+What the result tells:
+
+| | |
+|---|---|
+| `DeviceTuple_t::source` | `DeviceTupleSourceInfoLayout`, `DeviceTupleSourceLegacy` or `DeviceTupleSourceNone` (nothing readable, or fixed values of a demo device) |
+| `DeviceTuple_t::fwMinor`, `fwPatch` | From the block; 0 with the legacy words, which store only the major |
+| `FtdiEeprom::getInfoLayoutProblem()` | Why the block was rejected when its magic was present (empty otherwise) |
+
+Notes:
+
+- `DeviceTuple_t::fwVersion` is still the fw **major**, and `operator==` still compares only
+  version, subversion and major: the device type tables contain the major only;
+- version and subversion are u16 in the block; a value above `0xFF` becomes `Undefined`;
+- `InfoLayout::decode()` also decodes the Opal Kelly block (payload kind 2, 42 bytes): e384commLib
+  uses it for the Opal Kelly devices;
+- the library only **reads** the info: nothing here writes the EEPROM.
+
+> **Rebuild the users of the library.** In 1.10.0 `DeviceTuple_t` has three more members and
+> `FtdiEeprom` one more: the projects that use ftdi_utils (e384commLib, er4CommLib, e4gCommLib, ...)
+> must be recompiled. The source code stays compatible.
 
 ## BUILDING
 
@@ -174,6 +215,7 @@ Note: the Qt Libraries are not used. Qt Creator is used for legacy reasons.
 | `FTDI_UTILS_FTD2XX_LIBNAME` | `FTD2XX.dll` / `libftd2xx.so` | File name of FTD2XX |
 | `FTDI_UTILS_MPSSE_LIBNAME` | `MPSSE.dll` / `libmpsse.so` | File name of libMPSSE (Release) |
 | `FTDI_UTILS_MPSSE_LIBNAME_DEBUG` | `MPSSEd.dll` / `libmpsse.so` | File name of libMPSSE (Debug) |
+| `FTDI_UTILS_BUILD_TESTS` | `OFF` | Build the test executables. Run them with `ctest --test-dir <build dir> -C <config> --output-on-failure`: no device and no FTDI library are needed |
 
 ## Install
 
