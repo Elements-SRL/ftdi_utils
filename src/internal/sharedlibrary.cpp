@@ -33,8 +33,13 @@ bool SharedLibrary::open(const std::filesystem::path &file) {
         searchFlags |= LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR;
     }
 
+   
+    /*  Clear the last error left by previous calls that succeeded (e.g. SHGetKnownFolderPath leaves
+     *  ERROR_NO_TOKEN, 0x3f0).*/
+    SetLastError(ERROR_SUCCESS);
+
     /*! std::filesystem::path stores the path as UTF-16 on Windows: c_str() is the
-     *  wchar_t string expected by LoadLibraryExW, no manual conversion is needed */
+     *  wchar_t string expected by LoadLibraryExW, no manual conversion is needed.*/
     HMODULE module = LoadLibraryExW(file.c_str(), nullptr, searchFlags);
 
     if (module == nullptr) {

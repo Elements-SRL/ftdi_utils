@@ -57,8 +57,8 @@ By default the libraries are searched **only** in:
 1. the folder of the module that contains ftdi_utils, if the DLL is there. It is the folder of the
    executable when ftdi_utils is linked in an application (EMCR), and the folder of the DLL when it
    is linked in a DLL loaded by another program (e.g. `e384commlib_labview.dll` loaded by LabVIEW);
-2. the additional folders set with `Ftd2xxWrapper::setAdditionalLibraryDirectories()`, in their
-   order, if the DLL is there (none by default);
+2. `<Program Files>\Elements\Libraries`, if the DLL is there (since 1.10.0). It is the folder where the
+   Elements driver installer puts the libraries shared by all the Elements programs;
 3. the folder of the executable;
 4. the system folder (`System32`), where the FTDI driver installs `FTD2XX.dll`.
 
@@ -71,25 +71,14 @@ somewhere else cannot be loaded by mistake, and development builds behave like i
 During development the DLLs must therefore be copied next to the executable
 (see [the post-build example](#copying-the-ftdi-dlls-next-to-the-executable)).
 
-On Linux the additional folders are searched first, then the standard `dlopen` search
-(`LD_LIBRARY_PATH`, `ldconfig` cache, `/usr/lib`, ...).
+On Linux the standard `dlopen` search is used (`LD_LIBRARY_PATH`, `ldconfig` cache, `/usr/lib`, ...).
 
-#### Additional folders (since 1.9.0)
+`Ftd2xxWrapper::setLibraryDirectory(folder)` restricts the search to a **single** folder, for both
+libraries (e.g. for tests): the folders above and `System32` are then ignored. It takes effect at the
+next load, so call it before the first FTDI operation.
 
-A program can add a shared folder where an installer puts the FTDI DLLs, so that every program
-using ftdi_utils (application, LabVIEW wrapper, Python module) finds them without copies:
-
-```cpp
-// e.g. the folder written by the drivers installer
-Ftd2xxWrapper::setAdditionalLibraryDirectories({librariesFolder});
-```
-
-Each call replaces the previous list. The setting takes effect at the next load (libraries
-already loaded are not reloaded), so call it before the first FTDI operation.
-ftdi_utils does not know any vendor folder: the list is decided by the program.
-
-`Ftd2xxWrapper::setLibraryDirectory(folder)` instead restricts the search to a **single** folder
-(e.g. for tests); while it is set, the additional folders are ignored.
+`setAdditionalLibraryDirectories()`, available only in 1.9.0, was removed in 1.10.0: the shared
+Elements folder is now searched without any call.
 
 ## Unloading
 
@@ -188,7 +177,7 @@ uses ftdi_utils links the Release library and fails with `LNK2038 ... _ITERATOR_
 cmake_minimum_required(VERSION 3.27)   # the exported target uses $<COMPILE_ONLY:...>
 
 list(APPEND CMAKE_PREFIX_PATH "$ENV{FTDI_UTILS_PATH}")
-find_package(ftdi_utils 1.9 REQUIRED CONFIG)   # 1.9: setAdditionalLibraryDirectories; also finds MPSSE through LIBMPSSE_PATH
+find_package(ftdi_utils 1.10 REQUIRED CONFIG)   # 1.10: searches <Program Files>\Elements\Libraries; also finds MPSSE through LIBMPSSE_PATH
 
 target_link_libraries(my_app PRIVATE ftdi_utils::ftdi_utils)
 ```

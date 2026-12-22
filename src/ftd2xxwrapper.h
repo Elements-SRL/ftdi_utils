@@ -60,24 +60,18 @@ public:
     static FtdiLoadError getLastLoadErrorType();
 
     /*! \brief Folder containing the FTDI libraries.
-     *  Empty (default): the default search order, see setAdditionalLibraryDirectories().
-     *  Set: ONLY this folder (the additional folders are ignored). Takes effect at the next load. */
-    static void setLibraryDirectory(const std::filesystem::path &directory);
-
-    /*! \brief Folders searched for the FTDI libraries in addition to the default ones.
      *
-     *  Default search order (Windows), the first folder that contains the file wins:
+     *  Empty (default): on Windows the first of these folders that contains the file is used:
      *  1. the folder of the module that contains ftdi_utils (executable or DLL);
-     *  2. these folders, in the given order;
+     *  2. <Program Files>\Elements\Libraries, the folder of the Elements driver installer
+     *     (since ftdi_utils 1.10.0);
      *  3. the folder of the executable, then System32.
-     *  On Linux: these folders, then the standard dlopen search.
+     *  On Linux: the standard dlopen search.
      *  The current directory and the PATH are never searched.
      *
-     *  Each call replaces the previous list; an empty list removes the additional folders.
-     *  Ignored while setLibraryDirectory() is set. Takes effect at the next load: libraries that
-     *  are already loaded are not reloaded.
-     *  \note Available since ftdi_utils 1.9.0. */
-    static void setAdditionalLibraryDirectories(const std::vector<std::filesystem::path> &directories);
+     *  Set: ONLY this folder, for both libraries. Takes effect at the next load: libraries that are
+     *  already loaded are not reloaded. */
+    static void setLibraryDirectory(const std::filesystem::path &directory);
 
     /***************************\
      *  Device presence check  *
